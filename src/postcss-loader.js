@@ -4,6 +4,7 @@ import postcss from 'postcss'
 import findPostcssConfig from 'postcss-load-config'
 import { identifier } from 'safe-identifier'
 import humanlizePath from './utils/humanlize-path'
+import { loadCssnano } from './utils/load-cssnano'
 import normalizePath from './utils/normalize-path'
 
 const styleInjectPath = require
@@ -99,7 +100,7 @@ export default {
 
     // If shouldExtract, minimize is done after all CSS are extracted to a file
     if (!shouldExtract && options.minimize) {
-      plugins.push(require('cssnano')(options.minimize))
+      plugins.push(loadCssnano()(options.minimize))
     }
 
     const postcssOptions = {

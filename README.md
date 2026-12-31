@@ -192,6 +192,8 @@ Default: `false`
 
 Minimize CSS, `boolean` or options for `cssnano`.
 
+This option requires `cssnano` 5.0.1 or later: `yarn add cssnano --dev`
+
 ### sourceMap
 
 Type: `boolean` `"inline"`

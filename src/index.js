@@ -2,6 +2,7 @@ import path from 'path'
 import { createFilter } from 'rollup-pluginutils'
 import Concat from 'concat-with-sourcemaps'
 import Loaders from './loaders'
+import { loadCssnano } from './utils/load-cssnano'
 import normalizePath from './utils/normalize-path'
 
 /**
@@ -233,7 +234,7 @@ export default (options = {}) => {
           cssOptions.to = codeFileName
         }
 
-        const result = await require('cssnano')(postcssLoaderOptions.minimize).process(code, cssOptions)
+        const result = await loadCssnano()(postcssLoaderOptions.minimize).process(code, cssOptions)
         code = result.css
 
         if (sourceMap === true && result.map && result.map.toString) {

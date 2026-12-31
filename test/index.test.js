@@ -454,3 +454,39 @@ test('augmentChunkHash', async () => {
   const barHash = barOne.fileName.split('.')[1]
   expect(barHash).not.toEqual(fooHash) // Verify that foo and bar does not hash to the same
 })
+
+describe('minimize without cssnano', () => {
+  let postcssWithoutCssnano
+
+  beforeAll(() => {
+    jest.isolateModules(() => {
+      jest.doMock('cssnano', () => {
+        throw new Error('Cannot find module \'cssnano\'')
+      })
+      postcssWithoutCssnano = require('../src').default
+    })
+  })
+
+  afterAll(() => jest.dontMock('cssnano'))
+
+  const bundleWith = async options => {
+    const bundle = await rollup({
+      input: fixture('simple/index.js'),
+      plugins: [postcssWithoutCssnano(options)]
+    })
+    return bundle.generate({ format: 'cjs', dir: fixture('dist') })
+  }
+
+  test('is not needed when minimize is off', async () => {
+    await expect(bundleWith({})).resolves.toBeDefined()
+  })
+
+  test.each([
+    ['inject', { minimize: true }],
+    ['extract', { minimize: true, extract: true }]
+  ])('explains what to install (%s)', async (_, options) => {
+    await expect(bundleWith(options)).rejects.toThrow(
+      'You need to install "cssnano" 5.0.1 or later to use the `minimize` option'
+    )
+  })
+})
